@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>CASTLINE — Cast Telemetry to Anti-Strat</title>
+<meta name="description" content="CASTLINE turns utility cast telemetry into evidence-backed anti-strat. Fictional sample data demo.">
+<meta name="theme-color" content="#070a10">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CASTLINE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32-v4.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16-v4.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon-v4.png">
+<link rel="manifest" href="manifest-v4.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/styles.css?v=34">
+</head><body>
+<header>
+ <a class="skipLink" href="#main">Skip to telemetry board</a>
+ <div class="logo"><img src="assets/castline-c-192-v4.png" alt="" width="34" height="34" decoding="async"></div>
+ <div class="identity"><h1>CAST<span style="color:var(--cast)">LINE</span></h1><div class="sub">Cast Telemetry to Anti-Strat</div></div>
+ <div class="headRight">
+  <button type="button" id="installBtn" class="installBtn" hidden><span aria-hidden="true">⬇</span> Install app</button>
+  <span class="sample" title="All teams, maps and numbers are fictional">SAMPLE DATA</span>
+  <span id="offlineBadge" class="offlineBadge" role="status" hidden><span aria-hidden="true">●</span> OFFLINE <span class="offlineCached">· cached</span></span>
+  <div class="pills" role="group" aria-label="Position layer">
+   <button type="button" id="castBtn" aria-pressed="true"><span class="castDot" aria-hidden="true">●</span> Cast positions</button>
+   <button type="button" id="landBtn" aria-pressed="false"><span class="landDot" aria-hidden="true">◌</span> Estimated landing</button>
+  </div>
+ </div>
+</header>
+<div class="chromeRow row2"><div class="ribbon" role="group" aria-label="Telemetry summary">
+ <span class="live"></span><span><b>TELEMETRY</b> cast position + time</span><span class="sep">|</span>
+ <span>landing <b>estimated</b>, never observed</span><span class="sep">|</span>
+ <span><b id="ribbonRounds">125*</b> rounds · <b id="ribbonSide">65*</b> <span id="ribbonSideLabel">defense</span></span><span class="sep ribbonExtra">|</span>
+ <span class="ribbonExtra">patch window <b>sample*</b></span><span class="sep ribbonExtra">|</span>
+ <span class="ribbonExtra">min sample <b id="ribbonMin">n≥20</b></span>
+</div> <div class="context" id="contextStrip" role="group" aria-label="Current context">
+  <span class="chip ctxTeamMap"><b id="ctxOpponent">Team Aurora*</b> · <b id="ctxMap">Skyline*</b></span>
+  <span class="chip ctxExtra">Side <b id="ctxSide">Defense</b></span>
+  <span class="chip ctxExtra">Phase <b id="ctxPhase">All phases</b></span>
+  <span class="chip">Evidence <b id="ctxEvidence">—</b></span>
+  <button type="button" class="chip moreChip" aria-expanded="false" aria-label="Show side and phase" aria-controls="contextStrip">+2 more</button>
+ </div>
+</div>
+<main class="wrap" id="main" tabindex="-1">
+ <noscript><span class="noscript">CASTLINE needs JavaScript to render the telemetry board. Enable JavaScript, then reload — all data shown is fictional sample data.</span></noscript>
+ <button type="button" class="filterFab" id="openFilters" aria-haspopup="dialog" aria-controls="sheet" aria-expanded="false"><span id="filterFabLabel">Filters</span><span class="chev" aria-hidden="true">▾</span></button>
+ <div class="chromeRow row3"><section class="filters" id="filterBar" aria-label="Filters">
+  <div class="field"><label for="fOpponent">Opponent</label><select id="fOpponent"></select></div>
+  <div class="field"><label for="fMap">Map</label><select id="fMap"></select></div>
+  <div class="field"><label for="fSide">Side</label><select id="fSide"></select></div>
+  <div class="field"><label for="fPhase">Round phase</label><select id="fPhase"></select></div>
+  <div class="field"><label for="fUtility">Utility</label><select id="fUtility"></select></div>
+  <div class="field"><label for="fMin">Min rounds</label>
+   <select id="fMin"><option value="20" selected>n ≥ 20</option><option value="30">n ≥ 30</option><option value="40">n ≥ 40</option></select></div>
+ </section>
+ <section class="kpis" aria-label="Key evidence">
+  <div class="kpi"><b id="kpiRounds">125*</b><span>rounds sampled</span></div>
+  <div class="kpi"><b id="kpiTop">—</b><span id="kpiTopLabel">top setup</span></div>
+  <div class="kpi"><b id="kpiOp">—</b><span id="kpiOpLabel">Operator holds</span></div>
+  <div class="kpi"><b id="kpiPlays">3</b><span>anti-strat plays</span></div>
+ </section></div>
+ <div class="grid">
+  <section class="card">
+   <h2 id="mapTitle">Utility cast positions — observed</h2>
+   <p class="hint">Original schematic. Solid = observed cast. Dashed = estimated landing, never fact.</p>
+   <div class="legend" role="group" aria-label="Map legend">
+    <span><span class="key">KEY</span><i class="dot"></i>Cast · observed</span>
+    <span><i class="ring"></i>Landing · estimated</span>
+    <span><i class="dia"></i>Operator</span>
+    <span style="color:var(--counter)">⟶ Anti-strat route</span>
+    <span class="legSecondary">◉ Heat = density</span>
+    <span class="legSecondary"><i class="wallSwatch"></i>Wall</span><span class="legSecondary"><i class="corrSwatch"></i>Corridor</span><span class="legSecondary">▭ Site footprint</span>
+    <span class="legSecondary">◉ Eye=recon · ☁ Cloud=smoke · ✦ Burst=flash</span><span style="color:var(--land)">◌ <span id="legendMin">n&lt;20</span> hidden</span>
+   </div>
+   <svg class="map" viewBox="0 0 720 520" role="group" aria-label="Original schematic tactical map with utility cast markers">
+    <defs>
+     <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#34d399"/></marker>
+     <pattern id="dotmatrix" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="rgba(120,150,190,.16)"/></pattern>
+     <radialGradient id="heatCyan"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".42"/><stop offset="55%" stop-color="#22d3ee" stop-opacity=".14"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+     <radialGradient id="heatRed"><stop offset="0%" stop-color="#fb4d6d" stop-opacity=".40"/><stop offset="55%" stop-color="#fb4d6d" stop-opacity=".13"/><stop offset="100%" stop-color="#fb4d6d" stop-opacity="0"/></radialGradient>
+     <radialGradient id="heatViolet"><stop offset="0%" stop-color="#a78bfa" stop-opacity=".36"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+     <clipPath id="mapClip"><path d="M70 430 L190 430 L190 300 L300 300 L300 150 L430 150 L430 80 L650 80 L650 210 L540 210 L540 340 L650 340 L650 450 L430 450 L430 370 L250 370 L250 470 L70 470 Z"/></clipPath>
+    </defs>
+    <rect width="720" height="520" fill="url(#dotmatrix)"/>
+    <polygon class="footA" points="438,82 642,82 642,202 532,202 532,132 438,132"/>
+    <polygon class="footB" points="438,342 642,342 642,448 438,448 438,398 532,398 532,342"/>
+    <g role="group" aria-label="Walls"><path class="wall" d="M190 300v130M300 150v150M430 80v70M540 210v130M250 370v100M430 370v80M455 95h170M455 435h170"/><path class="wallEdge" d="M190 300v130M300 150v150M430 80v70M540 210v130M250 370v100M430 370v80"/></g>
+    <path d="M70 430 L190 430 L190 300 L300 300 L300 150 L430 150 L430 80 L650 80 L650 210 L540 210 L540 340 L650 340 L650 450 L430 450 L430 370 L250 370 L250 470 L70 470 Z"
+      fill="rgba(20,30,46,.72)" stroke="#33465f" stroke-width="2.5" stroke-linejoin="round"/>
+    <g clip-path="url(#mapClip)">
+     <path class="lane" d="M110 445 C230 430 300 360 345 285 C385 218 430 180 520 150"/>
+     <path class="lane" d="M345 285 C430 270 520 225 605 175"/>
+     <path class="lane" d="M250 445 C360 445 470 420 575 392"/>
+     <path class="laneEdge" d="M110 445 C230 430 300 360 345 285 C385 218 430 180 520 150"/>
+     <path class="laneEdge" d="M345 285 C430 270 520 225 605 175"/>
+     <path class="laneEdge" d="M250 445 C360 445 470 420 575 392"/>
+    </g>
+    <rect x="455" y="95" width="170" height="95" rx="14" fill="rgba(26,39,64,.85)" stroke="#3b5878"/>
+    <rect x="455" y="355" width="170" height="80" rx="14" fill="rgba(26,39,64,.85)" stroke="#3b5878"/>
+    <text class="zoneLabel" x="262" y="214">MID</text>
+    <text class="zoneLabel" x="86" y="500">SPAWN</text>
+    <text class="laneLabel" x="188" y="396" transform="rotate(-38 188 396)">A MAIN LANE</text>
+    <text class="laneLabel" x="458" y="254" transform="rotate(-17 458 254)">MID → A LONG</text>
+    <text class="laneLabel bLaneLabel" x="340" y="494">B LANE</text>
+    <g id="heatLayer" aria-hidden="true"></g>
+    <g id="castLayer"></g>
+    <g id="antiLayer" hidden></g>
+    <!-- landing estimates render ABOVE cast markers/pills (below site labels)
+         so amber rings can never be covered by heat/cast layers -->
+    <g id="landingLayer" hidden pointer-events="none" aria-hidden="true"></g>
+    <g id="siteLabelsTop" role="group" aria-label="Site labels">
+     <rect class="sitePlate" x="468" y="84" width="112" height="32" rx="8"/><text class="siteLabel" x="524" y="107" text-anchor="middle">A SITE</text>
+     <rect class="sitePlate" x="548" y="414" width="112" height="32" rx="8"/><text class="siteLabel" x="604" y="437" text-anchor="middle">B SITE</text>
+    </g>
+   </svg>
+   <details class="howto"><summary>How to read<span class="chev" aria-hidden="true">▾</span></summary>
+    <p class="caption">% = rounds with this setup ÷ eligible rounds in the same side/phase.
+    With <b>All phases</b> selected each tendency keeps its own phase denominator — never the total sampled rounds.
+    Cast is observed telemetry; dashed landing is inference. All teams, maps and numbers are fictional sample data.</p></details>
+  </section>
+  <aside class="card">
+   <div class="pills tabs" role="tablist" aria-label="Scout views">
+    <button type="button" role="tab" id="tab-tend" aria-controls="panel-tend" aria-selected="true" tabindex="0" data-tab="tend">Tendencies</button>
+    <button type="button" role="tab" id="tab-op" aria-controls="panel-op" aria-selected="false" tabindex="-1" data-tab="op">Operator</button>
+    <button type="button" role="tab" id="tab-anti" aria-controls="panel-anti" aria-selected="false" tabindex="-1" data-tab="anti">Anti-Strat</button>
+   </div>
+   <div id="panel-tend" role="tabpanel" aria-labelledby="tab-tend"></div>
+   <div id="panel-op" role="tabpanel" aria-labelledby="tab-op" hidden></div>
+   <div id="panel-anti" role="tabpanel" aria-labelledby="tab-anti" hidden></div>
+   <section class="inspector">
+    <div class="kicker">EVIDENCE INSPECTOR</div>
+    <h2 id="insTitle" style="margin-top:4px" aria-live="polite">—</h2>
+    <div class="timingCue" id="insCue">—</div><p class="hint" id="insDesc">—</p>
+    <div class="evidence">
+     <div class="ev"><b id="insFrac">—</b><span>rounds with setup</span></div>
+     <div class="ev"><b id="insPct">—</b><span>tendency</span></div>
+     <div class="ev"><b id="insTiming">—</b><span>timing</span></div>
+     <div class="ev"><b id="insTarget">—</b><span>target</span></div>
+     <div class="ev"><b id="insPhase">—</b><span>phase</span></div>
+     <div class="ev"><b id="insConf">—</b><span>confidence</span></div>
+    </div>
+    <div class="execution"><span class="kicker execEyebrow" id="execEyebrow">EXECUTION</span><div class="steps" id="insSteps"></div>
+     <div class="amberNote">◌ Estimated landing is inference only — confirm against VOD before committing utility.</div></div>
+   </section>
+  </aside>
+ </div>
+</main>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true" inert>
+ <h2 id="sheetTitle" style="margin:0 0 12px;font-size:16px">Filters</h2>
+ <div id="sheetFilters"></div>
+ <button type="button" class="filterFab" id="closeFilters" style="display:block;margin:14px 0 0">Apply filters</button>
+</section>
+<footer>CASTLINE · fictional sample data · original schematic map, no Riot assets<br>
+Cast position is observed telemetry; landing is estimated and always dashed.
+<div id="installHint" hidden>Install CASTLINE: tap Share, then “Add to Home Screen”, then Add.</div></footer>
+<script src="src/data.js?v=34"></script>
+<script src="src/app.js?v=34"></script>
+</body></html>

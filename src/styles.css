@@ -1,0 +1,747 @@
+
+*{box-sizing:border-box}
+:root{
+ --bg:#070a10;--bg2:#0a0f18;--panel:#101623;--panel2:#151d2e;--elev:#1a2438;
+ --line:#22304a;--line2:#2d405f;--text:#e9eef7;--mut:#8fa1ba;--dim:#7d90ad;
+ --cast:#22d3ee;--land:#f5b544;--danger:#fb4d6d;--counter:#34d399;--violet:#a78bfa;
+ --r:16px;--shadow:0 14px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.045);
+}
+html,body{margin:0;overflow-x:clip;background:radial-gradient(900px 480px at 78% -8%,#14213c 0%,var(--bg) 58%);color:var(--text);font-family:Inter,system-ui,sans-serif;touch-action:pan-y;-webkit-text-size-adjust:100%}
+button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--cast);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+/* header: identity + layer toggle stay on top, safe-area padded */
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+ padding:calc(7px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));
+ background:rgba(9,13,20,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{flex:0 0 auto;width:46px;height:46px;border-radius:13px;background:radial-gradient(circle at 35% 25%,#14233d,#070a10 72%);border:1px solid var(--line2);display:grid;place-items:center;box-shadow:var(--shadow);overflow:hidden}.logo img{width:42px;height:42px;object-fit:contain;display:block}
+.identity{min-width:0}.identity h1{font-size:19px;line-height:1.1;margin:0;letter-spacing:-.01em}
+.identity .sub{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.headRight{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.sample{background:rgba(245,181,68,.12);color:#ffd166;border:1px solid rgba(245,181,68,.45);padding:6px 10px;border-radius:999px;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.09em;white-space:nowrap}
+/* dark elevated pills */
+.pills{display:flex;gap:3px;background:#0a0f18;border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.pills button{border:1px solid transparent;background:transparent;color:var(--mut);padding:8px 13px;border-radius:999px;font-weight:700;font-size:13px;min-height:38px;transition:.18s}
+.pills button[aria-pressed="true"],.pills button[aria-selected="true"]{background:linear-gradient(180deg,var(--elev),#141d2f);color:#fff;border-color:var(--line2);box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.09)}
+.pills .castDot{color:var(--cast)}.pills .landDot{color:var(--land)}
+/* telemetry ribbon */
+.ribbon{display:flex;gap:8px;align-items:center;overflow:hidden;white-space:nowrap;
+ padding:5px calc(16px + env(safe-area-inset-right)) 7px calc(16px + env(safe-area-inset-left));
+ background:linear-gradient(90deg,rgba(34,211,238,.10),rgba(167,139,250,.07) 55%,rgba(52,211,153,.08));
+ border-bottom:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut)}
+.ribbon b{color:var(--text);font-weight:600}.ribbon .sep{color:var(--dim)}
+.ribbon .live{width:7px;height:7px;border-radius:50%;background:var(--counter);box-shadow:0 0 10px var(--counter);flex:0 0 auto}
+.wrap{max-width:1280px;margin:0 auto;padding:11px calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+/* context strip: same in every tab */
+.context{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;font-size:12.5px;color:var(--mut)}
+.context .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 11px;box-shadow:var(--shadow)}
+.context .chip b{color:var(--text)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:9px;box-shadow:var(--shadow)}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+select{appearance:none;-webkit-appearance:none;background-color:#0c1322;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238fa1ba' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;color:var(--text);border:1px solid var(--line2);border-radius:11px;padding:10px 32px 10px 10px;/* v26: chevron URI was missing closing %3E (invisible); padding shorthand clobbered padding-right */min-height:44px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:9px 12px;box-shadow:var(--shadow)}
+.kpi b{font-family:"JetBrains Mono",monospace;font-size:19px;display:block;letter-spacing:-.02em}
+.kpi span{color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(308px,.88fr);gap:12px;align-items:start}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:12px;min-width:0;box-shadow:var(--shadow)}
+.card h2{font-size:15px;margin:0 0 4px;letter-spacing:-.01em}
+.hint{color:var(--mut);font-size:12px;margin:0 0 10px;line-height:1.45}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:#0a0f18;border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--cast);box-shadow:0 0 8px rgba(34,211,238,.8)}
+.ring{width:13px;height:13px;border-radius:50%;border:2px dashed var(--land)}
+.dia{width:10px;height:10px;background:var(--danger);transform:rotate(45deg);border-radius:2px}
+svg.map{width:100%;height:auto;display:block;background:radial-gradient(circle at 72% 16%,#17263f,#0a0f18 68%);border:1px solid var(--line);border-radius:14px}
+.lane{fill:none;stroke:rgba(5,8,14,.62);stroke-width:34;stroke-linecap:round;stroke-linejoin:round}
+.laneEdge{fill:none;stroke:rgba(143,161,186,.35);stroke-width:1.4;stroke-dasharray:3 7}
+.laneLabel{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.14em;fill:#7286a3;font-weight:600}
+.siteLabel{fill:#d7e6ff;font-weight:800;font-size:23px;letter-spacing:.06em}
+.zoneLabel{fill:#8fa1ba;font-weight:700;font-size:12px;letter-spacing:.12em}
+.heat{pointer-events:none}
+.marker{cursor:pointer}
+.marker .halo{fill:rgba(34,211,238,.16)}
+.marker .core{fill:#0b2a36;stroke:var(--cast);stroke-width:2}
+.marker.sel .core{stroke:#fff;stroke-width:2.6}
+.marker.sel .halo{fill:rgba(34,211,238,.30)}
+.marker .glyph{stroke:#bff3ff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.pctPill{fill:rgba(7,12,20,.92);stroke:rgba(143,161,186,.45);stroke-width:1}
+.marker .pct{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;fill:#eafcff;paint-order:stroke;stroke:#070a10;stroke-width:4px;pointer-events:none}
+.marker.op .core{fill:#33101c;stroke:var(--danger)}
+.marker.op .glyph{stroke:#ffd3dd}
+.marker.op.sel .halo{fill:rgba(251,77,109,.28)}
+.landRing{fill:rgba(245,181,68,.09);stroke:var(--land);stroke-width:2;stroke-dasharray:6 5}
+.landTag{font-family:"JetBrains Mono",monospace;font-size:10px;fill:var(--land);letter-spacing:.1em}
+.arrow{fill:none;stroke:var(--counter);stroke-width:4;stroke-linecap:round;opacity:.18;transition:.18s;marker-end:url(#ah)}
+.arrow.on{opacity:1;stroke-width:5;filter:drop-shadow(0 0 7px rgba(52,211,153,.75))}
+.step{cursor:pointer}
+.step .stepBadge{fill:#0d2a20;stroke:var(--counter);stroke-width:1.6}
+.step text{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12px;fill:#a7f3d0}
+.step.on .stepBadge{fill:var(--counter)}.step.on text{fill:#06231a}
+.caption{color:var(--dim);font-size:11.5px;line-height:1.55;margin:10px 2px 0}
+.caption b{color:var(--mut)}
+.tabs{margin-bottom:10px}.tabs button{flex:1}
+.tend{width:100%;text-align:left;background:#0d1424;border:1px solid var(--line);color:var(--text);border-radius:13px;padding:11px 12px;margin:0 0 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);transition:.15s}
+.tend:hover{border-color:var(--line2)}
+.tend.sel{border-color:var(--cast);box-shadow:0 0 0 1px var(--cast),0 8px 20px rgba(0,0,0,.4)}
+.tend .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tend b{font-size:14px}.tend .frac{font-family:"JetBrains Mono",monospace;font-size:13px;color:#bff3ff;white-space:nowrap}
+.tend span{color:var(--mut);font-size:12px}
+.bar{display:block;height:7px;background:#070b13;border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cast),var(--violet))}
+.bar.red i{background:linear-gradient(90deg,#fb7185,var(--danger))}
+/* quiet suppression */
+.quiet{color:var(--dim);font-size:12px;border:1px dashed #2a3852;border-radius:12px;padding:9px 11px;margin:0 0 8px;background:rgba(255,255,255,.015)}
+.quiet .mono{color:var(--mut)}
+.play{width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid #245c47;background:#0b1712;color:var(--text);border-radius:0 13px 13px 0;padding:11px 12px;margin:0 0 8px;font-size:13.5px;line-height:1.45;opacity:.72;transition:.15s}
+.play.on{opacity:1;border-left-color:var(--counter);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.play .mono{color:var(--counter);font-weight:700}
+.play small{display:block;color:var(--mut);margin-top:4px;font-size:12px}
+.inspector{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.inspector .kicker{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.14em;color:var(--dim)}
+.evidence{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.ev{background:#0a0f18;border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+.ev b{font-family:"JetBrains Mono",monospace;display:block;font-size:16.5px;letter-spacing:-.01em}
+.ev span{color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
+.counter{border-left:4px solid var(--counter);background:#0b1a15;border-radius:0 12px 12px 0;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.filterFab{display:none;width:100%;margin:0 0 12px;background:linear-gradient(180deg,var(--elev),#141d2f);color:#fff;border:1px solid var(--line2);border-radius:13px;padding:13px;font-weight:800;min-height:48px;box-shadow:var(--shadow)}
+.sheet{display:none}.scrim{display:none}.moreChip{display:none}
+footer{color:var(--dim);font-size:12px;padding:6px 16px calc(18px + env(safe-area-inset-bottom));text-align:center;line-height:1.6}
+@media(max-width:860px){
+ .wrap{padding-top:12px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .kpis{grid-template-columns:1fr 1fr} /* KPI 2x2 on mobile */
+ .ctxExtra{display:none}.moreChip{display:inline-flex}
+ .filters{display:none}
+ .filterFab{display:block}
+ .identity .sub{display:none}
+ header{flex-wrap:wrap;row-gap:8px}
+ .headRight{margin-left:auto}
+ header .pills{order:3;flex:1 1 100%}
+ header .pills button{flex:1}
+ .identity h1{font-size:17px}
+ .sample{padding:5px 8px}
+ .pills button{padding:8px 10px;font-size:12.5px}
+ .ribbon{font-size:10.5px}
+ .sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#101623;border-top:1px solid var(--line2);
+  border-radius:22px 22px 0 0;padding:16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  transform:translateY(105%);visibility:hidden;pointer-events:none;
+  transition:transform .25s,visibility 0s linear .25s;max-height:84vh;overflow:auto}
+ .sheet.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .25s,visibility 0s;box-shadow:0 -24px 64px rgba(0,0,0,.65)}
+ .sheet .filters{display:flex;border:0;padding:0;background:transparent;box-shadow:none}
+ .sheet .field{flex:1 1 42%}
+ .scrim{display:none;position:fixed;inset:0;background:rgba(2,4,8,.62);z-index:49}
+ .scrim.open{display:block}
+}
+
+/* v5 Gemini P0: <=3 chrome bands, hairline typographic */
+header{border-bottom:1px solid #1b2940;background:rgba(7,10,16,.94)}
+.ribbon{flex-wrap:wrap;overflow:visible;white-space:normal;line-height:1.55;background:transparent;border-bottom:1px solid #162238;padding-top:6px;padding-bottom:6px}
+.context{border-bottom:1px solid #162238;padding:2px 0 8px;margin-bottom:0}
+.context .chip{background:transparent;border:0;box-shadow:none;padding:3px 2px;border-radius:0}
+.context .chip:not(:last-child)::after{content:"·";margin-left:10px;color:var(--dim)}
+.filters{background:transparent;border:0;border-bottom:1px solid #162238;border-radius:0;padding:8px 0;box-shadow:none}
+.filters select{background-color:transparent;border:0;border-bottom:1px solid #2d405f;border-radius:0;padding-left:2px;min-height:40px}
+.kpis{border-bottom:1px solid #162238;padding:8px 0;margin:0 0 12px}
+.kpi{background:transparent;border:0;border-radius:0;padding:2px 14px;box-shadow:none}
+.kpi:not(:first-child){border-left:1px solid #1b2940}
+.card{border-color:#1b2940;box-shadow:none}
+.legend span{background:transparent;border-color:#1b2940}
+.wall{stroke:#526b8c;stroke-width:7;stroke-linecap:square;opacity:.9}
+.wallEdge{stroke:#8fa1ba;stroke-width:1;opacity:.55}
+.footA{fill:rgba(34,211,238,.055);stroke:rgba(34,211,238,.55);stroke-width:1.4;stroke-dasharray:7 6}
+.footB{fill:rgba(167,139,250,.06);stroke:rgba(167,139,250,.55);stroke-width:1.4;stroke-dasharray:7 6}
+.leader{stroke:rgba(143,161,186,.55);stroke-width:1;stroke-dasharray:2 3}
+.marker .halo{opacity:.55}
+.phaseTag{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;color:#9beaff;border:1px solid rgba(34,211,238,.35);border-radius:999px;padding:2px 7px;margin-left:7px;vertical-align:2px}
+.suppressedTag{color:#f5b544;border-color:rgba(245,181,68,.4)}
+.inspector{border-left:3px solid var(--counter);padding-left:12px}
+.timingCue{display:flex;gap:7px;align-items:center;margin:9px 0;color:#a7f3d0;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em}
+.timingCue::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--counter);box-shadow:0 0 10px var(--counter)}
+@media(max-width:860px){
+ .ribbon{font-size:10px;gap:5px}
+ .kpi{padding:2px 8px}.kpi b{font-size:17px}
+ .grid{display:flex;flex-direction:column}
+ .grid>section{order:1}.grid>aside{order:2;width:100%}
+ .tabs{position:sticky;top:118px;z-index:5;background:#0a0f18}
+ .tend .row{align-items:flex-start}.tend .frac{font-size:12px}
+}
+
+/* v6 Gemini P0: 3 desktop bands, hairline inspector, unified icons/legend */
+.logo{width:52px;height:52px;border:0;background:transparent;box-shadow:none}.logo img{width:50px;height:50px}
+.ribbon{border-bottom:0;padding-bottom:0}.context{border-bottom:1px solid #162238} /* band2 telemetry+context */
+.filters{border-bottom:0;padding-bottom:2px}.kpis{border-bottom:1px solid #162238;padding-top:2px} /* band3 filters+KPI */
+.wall{stroke-width:4;opacity:.75}.lane{stroke-width:24;opacity:.5}
+.wallSwatch{display:inline-block;width:18px;height:4px;background:#526b8c;border-radius:2px}
+.corrSwatch{display:inline-block;width:18px;height:9px;background:rgba(5,8,14,.85);border-top:1px dashed #7286a3;border-bottom:1px dashed #7286a3;border-radius:3px}
+.legend{gap:6px}.legend span{padding:4px 8px}
+.ev{background:transparent;border:0;border-top:1px solid #1b2940;border-radius:0;padding:8px 2px}
+.counter{background:transparent;border:0;border-left:3px solid var(--counter);border-radius:0;padding:8px 12px}
+.play.on{border-color:rgba(52,211,153,.55)}
+@media(max-width:860px){.laneLabel{display:none}.siteLabel{font-size:17px}.zoneLabel{font-size:10px}.legend{font-size:10.5px}.legend span{padding:4px 7px}}
+
+/* v7 Gemini P0 */
+.logo{width:40px;height:40px}.logo img{width:38px;height:38px}
+.chromeRow{display:flex;align-items:center;gap:14px;padding:6px calc(16px + env(safe-area-inset-right)) 6px calc(16px + env(safe-area-inset-left));border-bottom:1px solid #162238}
+.row2 .ribbon{flex:1 1 auto;border:0;padding:0;background:transparent}
+.row2 .context{flex:0 0 auto;border:0;padding:0;margin:0}
+.row3{display:flex;align-items:center;gap:18px;border-bottom:1px solid #162238;padding:4px 0 8px;margin-bottom:12px}
+.row3 .filters{flex:1 1 auto;border:0;padding:0}
+.row3 .kpis{flex:0 1 auto;min-width:0;display:flex;gap:0;border:0;padding:0;margin:0}
+.row3 .kpi{padding:2px 12px;min-width:0}.row3 .kpi b{font-size:16px}.row3 .kpi span{font-size:10.5px;white-space:normal;overflow-wrap:anywhere}
+.wall{stroke:#64748b;opacity:.8}.wallEdge{stroke:#94a3b8}
+.footA,.footB{fill:rgba(100,116,139,.07);stroke:#64748b;stroke-width:1.25;stroke-dasharray:7 6}
+.wallSwatch{background:#64748b}
+.legend .key{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;color:var(--dim)}
+.execution{border-top:1px solid #1b2940;padding-top:10px;margin-top:4px}
+.execution .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.execution .stepChip{font-family:"JetBrains Mono",monospace;font-size:11px;color:#a7f3d0;border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:5px 9px}
+.amberNote{color:var(--land);font-size:11.5px;margin-top:8px}
+@media(max-width:860px){
+ .chromeRow{flex-wrap:wrap}.row2 .context{flex:1 1 100%}
+ .row3{flex-direction:column;align-items:stretch}.row3 .kpis{display:grid;grid-template-columns:1fr 1fr}
+ .bLaneLabel{display:none}
+ .identity .sub{display:block;font-size:11px}
+}
+
+/* v8 Gemini P0 */
+.logo{width:36px;height:36px}.logo img{width:34px;height:34px}
+header{gap:10px}.headRight{gap:8px}
+header .pills{padding:4px}header .pills button{padding:8px 11px;font-size:12.5px;white-space:nowrap}
+.siteLabel,.zoneLabel,.laneLabel{paint-order:stroke;stroke:#070a10;stroke-width:5px;stroke-linejoin:round}
+.badgeLink{fill:none;stroke:rgba(52,211,153,.75);stroke-width:1.6;stroke-dasharray:4 4}
+.bendArrow{fill:#34d399;opacity:.95}
+.arrow{stroke-dasharray:1 0}
+.execution .steps{flex-wrap:wrap}
+.execution .stepChip{white-space:normal}
+.amberNote{overflow-wrap:anywhere;line-height:1.45}
+.execEyebrow{color:#a7f3d0}
+@media(max-width:860px){
+ header .pills button{padding:9px 8px;font-size:12px}
+ .execution .steps{gap:5px}.execution .stepChip{font-size:10.5px;padding:5px 8px}
+ .amberNote{font-size:11px}
+}
+/* v9 Gemini P0: site-label z-order/context, EST clearance, desktop labels, anti connector style */
+.badgeLink{stroke:rgba(52,211,153,.38);stroke-width:1.2;stroke-dasharray:1.5 5;stroke-linecap:round}
+.bendArrow{fill:#34d399;opacity:1}
+.anchorDot{fill:#0b2a1e;stroke:rgba(52,211,153,.8);stroke-width:1.4}
+.laneLabel{fill:#9db1cc;stroke-width:7px}
+.zoneLabel{stroke-width:6px}
+.operatorLabel{paint-order:stroke;stroke:#070a10;stroke-width:5px;stroke-linejoin:round}
+.sitePlate{fill:rgba(7,10,16,.72);stroke:rgba(100,116,139,.45);stroke-width:1}
+#siteLabelsTop{pointer-events:none}
+@media(max-width:860px){.siteLabel{font-size:19px}}
+/* final Gemini v9 microfixes: mobile team/map context, EST label clearance, uniform dim, desktop EST label */
+.ctxTeamMap{display:none}
+.landTag{font-weight:700;paint-order:stroke;stroke:#070a10;stroke-width:4px;stroke-linejoin:round}
+@media(max-width:860px){.ctxTeamMap{display:inline-block}}
+
+/* app additions */
+.empty{color:var(--mut);border:1px dashed #2a3852;border-radius:12px;padding:14px;font-size:13px;line-height:1.5}
+/* v34: map-card truncation note (JS-inserted after the map SVG when
+   the combined utility+Operator marker cap omits markers); amber
+   like the SAMPLE/estimated caution cues, [hidden] still wins */
+.mapTruncationNote{margin:10px 0 0;padding:10px 12px;color:var(--text);border-color:rgba(245,181,68,.55);background:rgba(245,181,68,.08);font-weight:600}
+@media (forced-colors:active){.mapTruncationNote{border:1px solid CanvasText;color:CanvasText;background:Canvas}}
+.marker[hidden]{display:none}
+/* PWA install affordance: shown only when installable (beforeinstallprompt) or iOS Safari */
+.installBtn{background:rgba(34,211,238,.12);color:#a5f3fc;border:1px solid rgba(34,211,238,.5);
+ padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer;min-height:44px}
+.installBtn[hidden]{display:none}
+#installHint{margin-top:8px;color:#a5f3fc;font-weight:600}
+
+/* phone bugfix: hidden must win on SVG layers too (EST/anti leak) */
+[hidden]{display:none!important}
+.marker:focus{outline:none}
+.marker:focus-visible .core{stroke:#fff;stroke-width:3}
+@media(max-width:860px){
+ .legend{gap:4px;margin-bottom:8px;font-size:10px}
+ .legend span{padding:3px 7px;gap:4px}
+ .legend .legSecondary{display:none}
+ .card .hint{font-size:11px;margin-bottom:7px}
+ .caption{font-size:10.5px;line-height:1.45}
+}
+
+/* phone landing readability: EST amber must survive 720->~340px map scaling.
+   Thicker/brighter dashed ring + trajectory + glow + centre dot + larger tag;
+   cast layer dim is raised in app.js (.62) so markers/pills stay legible. */
+.landGlow{fill:rgba(255,194,77,.08);stroke:none;pointer-events:none}
+.landRing{fill:rgba(255,194,77,.13);stroke:#ffc24d;stroke-width:5;stroke-dasharray:10 6;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,194,77,.95)) drop-shadow(0 0 14px rgba(245,181,68,.55))}
+.landPath{fill:none;stroke:#ffc24d;stroke-width:4.5;stroke-dasharray:9 6;stroke-linecap:round;opacity:1;filter:drop-shadow(0 0 5px rgba(255,194,77,.9))}
+.landCenter{fill:#ffd166;stroke:#7a4a00;stroke-width:2;filter:drop-shadow(0 0 6px rgba(255,209,102,1))}
+.landTag{font-size:16px;fill:#ffd166;letter-spacing:.12em;stroke-width:6px}
+.legend .ring{border-color:#ffc24d;border-width:2.5px;box-shadow:0 0 8px rgba(255,194,77,.8)}
+@media(max-width:860px){
+ .landRing{stroke-width:5.5}
+ .landPath{stroke-width:5}
+ .landTag{font-size:17px}
+}
+
+/* Gemini live P0 (thin): toggle breathing, bigger % pills, collapsed
+   How to read, offline badge, filters chevron. No redesign. */
+header .pills{gap:5px;padding:5px}
+header .pills button{min-height:44px;padding:10px 16px}
+.offlineBadge{background:rgba(251,77,109,.14);color:#fda4af;border:1px solid rgba(251,77,109,.55);
+ padding:6px 10px;border-radius:999px;font-family:"JetBrains Mono",monospace;font-size:10.5px;
+ font-weight:700;letter-spacing:.09em;white-space:nowrap}
+.offlineBadge[hidden]{display:none!important}
+.marker .pct{font-size:15px}
+.pctPill{stroke:rgba(159,216,255,.55);stroke-width:1.2}
+.howto{margin-top:10px;border-top:1px solid #1b2940;padding-top:8px}
+.howto summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;
+ color:var(--mut);font-size:12px;font-weight:700;min-height:32px}
+.howto summary::-webkit-details-marker{display:none}
+.howto .caption{margin-top:2px}
+.chev{display:inline-block;color:var(--cast);font-size:13px;line-height:1;transition:transform .18s}
+.howto[open ] .chev{transform:rotate(180deg)}
+.filterFab .chev{margin-left:8px;font-size:15px}
+.filterFab[aria-expanded="true"] .chev{transform:rotate(180deg)}
+@media(max-width:860px){
+ header .pills{gap:5px}
+ header .pills button{padding:11px 10px;font-size:12.5px}
+ .offlineBadge{padding:5px 8px}
+}
+.filters select{padding-right:30px;background-position:right 6px center;background-size:13px 9px}
+
+.step:focus{outline:none}.step:focus-visible .stepBadge{stroke:#fff;stroke-width:3}
+.step .stepHit{fill:transparent;stroke:none;pointer-events:all}
+
+/* v15 phone header fix: .headRight was flex:0 0 auto and never wrapped, so
+   SAMPLE + OFFLINE + layer pills overflowed and clipped at the right edge
+   (offline badge pushed "Cast positions" off-screen). On mobile dissolve
+   .headRight (display:contents) so badges sit on the identity row and the
+   layer pills take their own full-width row; anything that still cannot fit
+   wraps to a new row instead of clipping. */
+@media(max-width:860px){
+ .headRight{display:contents}
+ .identity{flex:1 1 0;min-width:0}
+ .identity h1{white-space:nowrap}
+ .sample,.offlineBadge,.installBtn{flex:0 0 auto}
+ header .pills{order:3;flex:1 1 100%;min-width:0}
+ header .pills button{flex:1 1 0;min-width:0;white-space:nowrap;padding:11px 6px}
+}
+@media(max-width:480px){
+ /* keep identity + SAMPLE + OFFLINE on one row on narrow phones */
+ .offlineCached{display:none}
+ .sample,.offlineBadge{padding:5px 6px;font-size:10px;letter-spacing:.04em}
+ .identity .sub{font-size:10px}
+ header{gap:8px}
+}
+
+/* v16 phone header: subtitle must not ellipsis when SAMPLE + OFFLINE badges
+   share the identity row. Reclaim width from logo/gaps/badges and set the
+   subtitle small enough for the full tagline on narrow phones. */
+@media(max-width:480px){
+ header{gap:6px;padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+ .logo{width:32px;height:32px}.logo img{width:30px;height:30px}
+ .identity h1{font-size:16px}
+ .identity .sub{font-size:9px;letter-spacing:-.015em;text-overflow:clip}
+ .sample,.offlineBadge{padding:5px 5px;font-size:9px;letter-spacing:.02em}
+}
+
+/* v17 F1: install button gets its own full-width row on mobile so identity
+   never shrinks under it / subtitle never hard-clips (360/390/481px,
+   online or offline). Badges stay auto-sized on the identity row. */
+@media(max-width:860px){
+ .identity{overflow:hidden}
+ .installBtn{order:2;flex:1 1 100%;min-height:44px}
+ header .pills{order:3}
+}
+/* v17 F7: sticky tabs offset = measured header height (app.js --head-h),
+   so safe-area / install / offline rows cannot slide tabs under header. */
+@media(max-width:860px){
+ .tabs{top:var(--head-h,118px)}
+}
+/* v17 F1 (481px): just above the 480 breakpoint the subtitle still clipped
+   ~5px with install+offline shown; extend narrow-header rules to 600px. */
+@media(max-width:600px){
+ .offlineCached{display:none}
+ .identity .sub{font-size:9px;letter-spacing:-.015em;text-overflow:clip}
+ .sample,.offlineBadge{padding:5px 5px;font-size:9px;letter-spacing:.02em}
+}
+
+/* v18: marker touch target, denominator note, tab target, reduced motion */
+.marker .markerHit{fill:transparent;stroke:none;pointer-events:all}
+.denomNote{display:block;color:var(--land);font-size:11px;margin-top:4px;line-height:1.4}
+.tabs button{min-height:44px}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ html{scroll-behavior:auto!important}
+}
+
+/* v19: filter selects meet 44px touch target */
+.filters select{min-height:44px}
+
+/* v19 audit: sheet scroll-lock, dvh, landscape + tablet header, safe footer */
+/* sheet scroll-lock lives in the <=860px block at the end of this file:
+   the sheet/scrim only exist there, so an unscoped lock would leave the
+   page unscrollable with no visible sheet after rotating/resizing wide. */
+.sheet{overscroll-behavior:contain;max-height:84dvh}
+.scrim{touch-action:none;overscroll-behavior:contain}
+.howto summary{min-height:44px}
+footer{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+@media(max-width:920px) and (min-width:861px){
+ .headRight{display:contents}
+ .identity{flex:1 1 auto;min-width:0;overflow:hidden}
+ header{flex-wrap:wrap;row-gap:8px}
+ .installBtn{order:2;flex:1 1 100%;min-height:44px}
+ header .pills{order:3;flex:1 1 100%}
+ header .pills button{flex:1}
+}
+@media(max-height:500px){
+ /* V19-3: short landscape must wrap, never crush identity/clip pills
+    or shrink touch targets below 44px. */
+ header{flex-wrap:wrap;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:6px}
+ .identity{flex:1 1 180px;min-width:140px}
+ .identity .sub{display:none}
+ .offlineCached{display:none}
+ .installBtn{order:2;flex:1 1 100%;min-height:44px;padding:6px 10px}
+ header .pills{order:3;flex:1 1 100%}
+ header .pills button{min-height:44px;padding:6px 10px}
+ .logo{width:30px;height:30px}.logo img{width:28px;height:28px}
+}
+/* V19-1: KPI labels (top/operator, lower-bound) wrap inside their cell
+   at every width instead of crossing the KPI boundary. */
+.kpi{min-width:0}
+.kpi span{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.row3 .filters{min-width:0}
+@media(max-width:860px){.grid>section{width:100%}}
+
+/* audit: scroll-lock on html too, KPI/evidence wrap, 44px targets,
+   tablet stacking, compact short-landscape header, safe-area sheet */
+:root{color-scheme:dark}
+html{background:#070a10} /* overscroll/notch area never flashes white */
+.pills button,.tend,.play{min-height:44px}
+summary:focus-visible{outline:2px solid var(--cast);outline-offset:2px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))} /* 1fr alone = minmax(auto,1fr): long label can blow the track out */
+.kpi b,.ev b,.tend b{overflow-wrap:anywhere}
+.ev{min-width:0}
+.tend .frac{flex:0 0 auto}
+.noscript{display:block;border:1px solid rgba(245,181,68,.45);background:rgba(245,181,68,.10);
+ color:#ffd166;border-radius:13px;padding:12px 14px;margin:0 0 12px;font-size:13px;line-height:1.5}
+@media(max-width:860px){
+ /* app.js toggles .sheetOpen on <body> only; the viewport scroller is
+    <html> in standards mode, so lock both or the page behind the sheet
+    still scrolls/chains on touch. Scoped to where the sheet exists. */
+ html:has(>body.sheetOpen),body.sheetOpen{overflow:hidden;overscroll-behavior:none}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sheet{max-height:min(84dvh,calc(100dvh - env(safe-area-inset-top) - 12px))}
+}
+@media(min-width:861px) and (max-width:1080px){
+ /* tablet: dissolve .headRight (its order/flex rules for install/pills
+    are inert while they are nested inside it) and let pills wrap to a
+    second row instead of crushing identity/subtitle on one row. */
+ header{flex-wrap:wrap;row-gap:8px}
+ .headRight{display:contents}
+ .identity{flex:1 1 180px;min-width:0;overflow:hidden}
+ .installBtn{order:0;flex:0 1 auto;min-height:44px}
+ header .pills{order:0;flex:1 1 340px;min-width:min(300px,100%)}
+ header .pills button{flex:1;min-height:44px}
+}
+@media(min-width:861px) and (max-width:1080px) and (min-height:501px){
+ /* tablet portrait: ribbon/context and filters/KPIs side-by-side squeeze
+    both halves; stack them (short landscape keeps side-by-side for height). */
+ .row2{flex-wrap:wrap}
+ .row2 .ribbon{flex:1 1 100%}
+ .row2 .context{flex:1 1 100%}
+ .row3{flex-direction:column;align-items:stretch;gap:6px}
+ .row3 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-height:500px) and (max-width:1100px){
+ /* short landscape (phone/small tablet): one compact header row if it
+    fits, pills wrap only when it does not — never the portrait layout's
+    install-full-row + pills-full-row sticky stack eating the viewport,
+    and never shrink targets below 44px. */
+ header{flex-wrap:wrap;row-gap:6px}
+ .headRight{display:contents}
+ .identity{flex:0 1 150px;min-width:104px;overflow:hidden}
+ .sample,.offlineBadge{flex:0 0 auto}
+ .installBtn{order:0;flex:0 1 auto;min-height:44px}
+ header .pills{order:0;flex:1 1 300px;min-width:min(300px,100%)}
+ header .pills button{flex:1 1 0;min-width:0;min-height:44px;padding:6px 8px}
+}
+@media(max-height:500px) and (min-width:1101px){
+ /* short desktop window is not a landscape phone: keep subtitle/badge */
+ .identity .sub{display:block}
+ .offlineCached{display:inline}
+}
+
+/* v22: sticky chrome must not hide keyboard focus; --head-h is measured */
+html{scroll-padding-top:calc(var(--head-h,80px) + 8px)}
+@media(max-width:860px){html{scroll-padding-top:calc(var(--head-h,118px) + 62px)}}
+/* v22: forced-colors (Windows HC) strips gradients/shadows/colour state;
+   selected/pressed needs a Highlight outline cue, not colour alone */
+@media (forced-colors:active){
+ .pills button[aria-pressed="true"],.pills button[aria-selected="true"],
+ .tend.sel,.play.on{outline:2px solid Highlight;outline-offset:-2px}
+ .marker.sel .core{stroke:Highlight;stroke-width:4}
+ .step.on .stepBadge{stroke:Highlight;stroke-width:3}
+}
+
+/* v23: measured fixes (headless Chromium, install+offline shown).
+   1. Desktop/tablet row3: filters intrinsic width (676px) + KPIs (556px)
+      exceeded the 1248px content width by ~2px, so the last filter
+      orphan-wrapped and row3 was 149px tall even at 1440px. Fields now
+      shrink on one row (select text clips natively, never overflows).
+      Scoped >=861px: the mobile sheet keeps its 2-column wrap. */
+@media(min-width:861px){
+ .row3 .filters{flex-wrap:nowrap}
+ .row3 .field{flex:1 1 auto;min-width:0}
+ .row3 .field label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .row3 select{width:100%;min-width:0}
+}
+/* 2. Short landscape: identity flex-basis 150px (subtitle hidden, h1
+      needs ~95px) + full-size badges forced the pills to a second row
+      at 667x375 and 740x360 (sticky header 117px). Size identity to
+      content and compact the badges like narrow portrait; targets and
+      pill text stay intact, header fits one row at >=740px wide
+      (667px still wraps: install+badges+pills min-width exceed it). */
+@media(max-height:500px) and (max-width:1100px){
+ .identity{flex:0 1 auto;min-width:0}
+ .sample,.offlineBadge{padding:5px 6px;font-size:9px;letter-spacing:.02em}
+}
+/* 3. 320px phones: subtitle scrollWidth 112px vs 110px available
+      (hard clip, text-overflow:clip). Shrink it to fit whole. */
+@media(max-width:360px){
+ .identity .sub{font-size:8.5px;letter-spacing:-.03em}
+}
+/* 4. Landscape sheet: 3 filter rows made content 339px vs 314px
+      (667x375) / 269px (568x320) client height, Apply below the fold.
+      3 columns = 2 rows, whole sheet fits without scrolling. */
+@media(max-height:500px) and (max-width:860px){
+ .sheet .field{flex:1 1 30%}
+}
+/* 5. Tablet header is 2 rows (~126px); the desktop scroll-padding
+      fallback (80px) could hide keyboard focus under it before JS
+      measures --head-h. Match the fallback to the real header. */
+@media(min-width:861px) and (max-width:1080px){
+ html{scroll-padding-top:calc(var(--head-h,134px) + 8px)}
+}
+
+/* v24: landscape 861-1100 short: side-by-side row3 clipped every select
+   value unreadable; stack filters over KPIs like tablet portrait. */
+@media(min-width:861px) and (max-width:1100px) and (max-height:500px){
+ .row3{flex-direction:column;align-items:stretch;gap:6px}
+ .row3 .filters{flex-wrap:wrap}
+ .row3 .field{flex:1 1 110px}
+ .row3 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* v24: "+2 more" is a real button revealing Side/Phase (was dead span,
+   hidden chips also left the accessibility tree). */
+.moreChip{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;min-height:44px;align-items:center}
+@media(max-width:860px){
+ .contextExpanded .ctxExtra{display:inline-flex}
+ /* v24: phone chrome height — patch/min-sample already in legend/filters */
+ .ribbonExtra{font-size:10px}
+}
+
+/* v25: inactive anti-strat arrowheads dim with their paths */
+.bendArrow{opacity:.25}
+.bendArrow.on{opacity:1}
+/* v25: long unbroken names wrap, never clip chips/cards */
+.context .chip,.legend span,.tend span,.ev span{min-width:0;overflow-wrap:anywhere}
+/* v25: forced-colors swatches/bars keep a non-colour cue */
+@media (forced-colors:active){
+ .legend .dot,.legend .dia,.wallSwatch,.ribbon .live,.timingCue::before{border:1px solid CanvasText;background:Highlight}
+ .bar{border:1px solid CanvasText}
+ .bar i{background:Highlight}
+}
+/* v25: short landscape row2 stacks; row3 stacking extended to 1240 */
+@media(min-width:861px) and (max-width:1240px) and (max-height:500px){
+ .row2{flex-direction:column;align-items:stretch;gap:2px}
+ .row3{flex-direction:column;align-items:stretch;gap:6px}
+ .row3 .filters{flex-wrap:wrap}
+ .row3 .field{flex:1 1 110px}
+ .row3 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* v26: context dot — Evidence chip is nth-last-child(2) because the
+   (desktop-hidden) +2 more button is last, so it drew a dangling
+   trailing dot on desktop and a redundant dot before the pill on
+   mobile. Suppress that one separator at every width. */
+.context .chip:nth-last-child(2)::after{content:none}
+/* v26: tabs never hyphen-wrap ("Anti-/Strat") in the narrow aside;
+   tighter padding/size while the aside is at its 308px floor. */
+.tabs button{white-space:nowrap;min-width:0}
+@media(min-width:861px) and (max-width:1240px){
+ .tabs button{padding:8px 4px;font-size:12px}
+}
+/* v26: "+2 more" affordance — was transparent/borderless plain text
+   (and the v24 rule lost specificity to .context .chip anyway). */
+.context .moreChip{color:#a5f3fc;background:rgba(34,211,238,.10);
+ border:1px solid rgba(34,211,238,.45);border-radius:999px;padding:3px 10px}
+@media(max-width:860px){
+ /* v26: mobile KPI 2x2 — cell 3 (row2 col1) kept the desktop
+    border-left as a stray edge line and rows had no separator. */
+ .kpis .kpi:nth-child(odd){border-left:0}
+ .kpis .kpi:nth-child(-n+2){padding-bottom:6px}
+ .kpis .kpi:nth-child(n+3){border-top:1px solid #1b2940;padding-top:6px}
+ /* v26: wrapped context rows sat 44px tall (moreChip target) with a
+    full row gap; tighten the gap. Expanded ctxExtra was inline-flex
+    with no gap, rendering "SideDefense" — inline-block keeps the
+    space in the markup. */
+ .context{row-gap:2px}
+ .contextExpanded .ctxExtra{display:inline-block}
+}
+/* v26: short-wide desktop (>1100x<=500) — the generic short-height
+   block's full-width install/pills stack was only undone <=1100px,
+   so a short desktop window kept the landscape-phone header. */
+@media(max-height:500px) and (min-width:1101px){
+ header{flex-wrap:nowrap}
+ .identity{flex:0 1 auto;min-width:0}
+ .installBtn{order:0;flex:0 1 auto}
+ header .pills{order:0;flex:0 1 auto}
+ header .pills button{padding:10px 16px}
+}
+/* v26: forced-colors — native select arrow (custom chevron image is
+   stripped), Highlight focus, anti-strat state beyond opacity. */
+@media (forced-colors:active){
+ select{appearance:auto;-webkit-appearance:auto;background-image:none}
+ button:focus-visible,select:focus-visible,summary:focus-visible{outline-color:Highlight}
+ .bendArrow{fill:CanvasText}
+ .bendArrow.on{fill:Highlight}
+ .arrow.on{stroke:Highlight}
+}
+
+/* v29 SW/styles slice (measured headless Chromium, install+offline):
+   1. Ribbon '|' separators are flex items, so wrapping stranded one
+      at a row end (360/390/481/932x430/1100/1200/1280) or row start
+      (320). Pure CSS cannot detect the wrap point; drop the glyphs
+      and let a wider column gap separate the segments.
+   2. Same wrap-dangling for context chip '·' dots at <=860px
+      (320/360/481 expanded): suppress dots there, widen the gap.
+      Desktop chips stay on one row and keep their dots.
+   3. OFFLINE badge squeezes identity at <=310px: subtitle clipped
+      (102px in 90px at 300, 100px at 310) and CASTLINE itself at
+      280 (75px in 70px). Hide the subtitle only while the badge is
+      shown; shrink h1 at fold widths. Online layout untouched.
+   4. Forced-colors: marker/step keyboard focus was a white stroke
+      (invisible on the forced Canvas background); use Highlight.
+   5. 'Min rounds' label ellipsised at 1081-1240px side-by-side
+      row3 (81px in 67px at 1100, 74px at 1200): give its field a
+      floor width, other selects clip natively instead. */
+.ribbon{column-gap:14px}
+.ribbon .sep{display:none}
+@media(max-width:860px){
+ .context{column-gap:12px}
+ .context .chip::after{content:none}
+}
+@media(max-width:318px){
+ header:has(.offlineBadge:not([hidden])) .identity .sub{display:none}
+}
+@media(max-width:300px){
+ header:has(.offlineBadge:not([hidden])) .identity h1{font-size:14px}
+}
+@media (forced-colors:active){
+ .marker:focus-visible .core,.step:focus-visible .stepBadge{stroke:Highlight;stroke-width:4}
+}
+@media(min-width:1081px) and (max-width:1280px){
+ .row3 .field:last-child{flex:0 0 86px}
+}
+
+/* v30 SW/styles slice (measured headless Chromium, badges shown):
+   1. Tabs clipped 301-314px ("Tendencies" 79px in 76px at 305px):
+      extend the <=300px tab tightening to 314px; header pills fit
+      from 301px and keep their rule below.
+   2. Row3 select values clipped 1081-1280px (available 42-78px vs
+      62-106px longest options, canvas-measured): cap the KPI strip
+      at 35% and tighten chevron padding in that band only; every
+      longest option fits from 1081px, row height unchanged (76px).
+      min-height guard: short-landscape row3 is stacked (flex-basis
+      would become a height cap there).
+   3. Forced-colors does NOT force SVG fill/stroke: zone/lane/
+      operator/EST labels (pale/amber) and the amber EST ring/path
+      were near-invisible on the forced Canvas. CanvasText labels,
+      dashed EST cue kept, heat becomes a grey density wash. */
+@media(max-width:314px){
+ .tabs button{padding:8px 2px;font-size:11.5px}
+}
+@media(min-width:1081px) and (max-width:1330px) and (min-height:501px){
+ .row3 .kpis{flex:0 1 35%}
+ .row3 .kpi{padding:2px 8px}
+ .row3 select{padding-right:22px;background-position:right 4px center}
+}
+@media (forced-colors:active){
+ .zoneLabel,.laneLabel,.operatorLabel,.landTag{fill:CanvasText;stroke:Canvas}
+ .landRing,.landPath{stroke:CanvasText;filter:none}
+ .landCenter{fill:CanvasText;stroke:Canvas;filter:none}
+ .landGlow{fill:none}
+ .heat{fill:CanvasText;opacity:.10}
+}
+
+/* Narrow fold-class widths (<=300px, measured 280px): nowrap tab and
+   header-pill labels overflowed their buttons ("Tendencies" 69px in a
+   67px tab, "Estimated landing" 124px in a 118px pill). Same tighter
+   padding/size pattern as the narrow-aside tab rule; 320px+ untouched. */
+@media(max-width:300px){
+ .tabs button{padding:8px 2px;font-size:11.5px}
+ header .pills button{padding:11px 2px;font-size:11.5px}
+}
+
+/* v31 SW/styles slice (measured headless Chromium, install+offline):
+   1. Sheet Opponent select clipped its longest option at fold
+      widths ("Team Aurora*" needs 138px, field gave 119px at 280px
+      and 129px at 300px; 320px had 1px spare in fallback metrics).
+      Opponent takes the full sheet row at <=340px; the other five
+      fields keep two columns and the sheet still fits 280x653
+      without scrolling.
+   2. Dark forced-colors: lane corridors are near-black
+      (rgba(5,8,14,.62)) on the black forced Canvas — invisible.
+      Map structure (lane/wall/footprint/leader/badge-link/anchor/
+      halo/inactive arrow) uses CanvasText so it survives both
+      forced palettes; state cues (dash, opacity, Highlight) stay.
+   3. Skip link (in header, so the open sheet's inert background
+      covers it too): keyboard users had 9+ stops (install, layer
+      pills, six selects) before the board. Visually hidden until
+      focused, so the frozen layout is unchanged. */
+@media(max-width:340px){
+ .sheet .field:first-child{flex:1 1 100%}
+}
+@media (forced-colors:active){
+ .lane{stroke:CanvasText;opacity:.16}
+ .laneEdge{stroke:CanvasText;opacity:.55}
+ .wall{stroke:CanvasText;opacity:.75}
+ .wallEdge{stroke:CanvasText;opacity:.5}
+ .footA,.footB{fill:none;stroke:CanvasText}
+ .leader,.badgeLink{stroke:CanvasText}
+ .anchorDot{fill:Canvas;stroke:CanvasText}
+ .marker .halo{fill:CanvasText;opacity:.14}
+ .marker.sel .halo{opacity:.28}
+ .arrow{stroke:CanvasText}
+ .arrow.on{stroke:Highlight}
+ a:focus-visible{outline-color:Highlight}
+}
+.skipLink{position:fixed;left:calc(12px + env(safe-area-inset-left));top:-64px;z-index:60;
+ background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:11px;
+ padding:11px 14px;font-weight:800;font-size:13px;text-decoration:none;min-height:44px;
+ display:inline-flex;align-items:center;transition:top .18s}
+.skipLink:focus{top:calc(12px + env(safe-area-inset-top));
+ outline:2px solid var(--cast);outline-offset:2px}
+main:focus{outline:none}
+
+/* v32 SW/styles slice: printing was near-white text (#e9eef7 and
+   pale badge/chip colours) on white paper — browsers drop the dark
+   page background by default, so the board printed invisible.
+   Print-only palette/layout; screen rules above are untouched. */
+@page{margin:12mm}
+@media print{
+ :root{--text:#000;--mut:#333;--dim:#444;--cast:#006b7a;--land:#8a5a00;
+  --danger:#b4233a;--counter:#067647;--violet:#5b3df0;--line:#bbb;--line2:#999}
+ html,body{background:#fff;color:#000;overflow:visible}
+ header{position:static;background:#fff;backdrop-filter:none;border-bottom:1px solid #999}
+ .identity h1 span{color:#000!important}
+ .skipLink,.installBtn,.filterFab,.sheet,.scrim,.moreChip,#installHint{display:none!important}
+ .tabs{position:static}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .card,.tend,.play,.ev,.quiet,.empty,.mapTruncationNote{background:#fff;color:#000;box-shadow:none}
+ .sample,.offlineBadge,.noscript{color:#7a4a00;background:#fff}
+ .pills button[aria-pressed="true"],.pills button[aria-selected="true"]{color:#000;background:#fff;border-color:#666}
+ .tend .frac,.timingCue,.execEyebrow,.execution .stepChip,.phaseTag{color:#067647}
+ svg.map{background:#fff}
+ .zoneLabel,.laneLabel,.operatorLabel{fill:#333;stroke:#fff}
+ .landRing,.landPath{stroke:#8a5a00;filter:none}
+ .landTag{fill:#8a5a00;stroke:#fff}
+ .landCenter{fill:#8a5a00;stroke:#fff;filter:none}
+ .landGlow{fill:none}
+ footer{color:#444}
+}

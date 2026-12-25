@@ -1,0 +1,7 @@
+node_modules/
+.vercel/
+*.log
+.DS_Store
+# JetBrains local state (keep shared config, drop workspace churn)
+.idea/workspace.xml
+.idea/tasks.xml
